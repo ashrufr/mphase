@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Moon Phase</string>
+    <string name="widget_name">Moon Phase</string>
+    <string name="widget_description">Shows the current moon phase as an image on a transparent background.</string>
+    <string name="moon_image_content_description">Current moon phase image</string>
+
+    <string name="phase_new_moon">New Moon</string>
+    <string name="phase_waxing_crescent">Waxing Crescent</string>
+    <string name="phase_first_quarter">First Quarter</string>
+    <string name="phase_waxing_gibbous">Waxing Gibbous</string>
+    <string name="phase_full_moon">Full Moon</string>
+    <string name="phase_waning_gibbous">Waning Gibbous</string>
+    <string name="phase_last_quarter">Last Quarter</string>
+    <string name="phase_waning_crescent">Waning Crescent</string>
+    <string name="config_title">Moon Phase widget</string>
+    <string name="config_dark_side">Dark side</string>
+    <string name="config_transparency">Transparency</string>
+    <string name="config_transparency_value">%d%%</string>
+    <string name="config_color">Color</string>
+    <string name="config_red">Red</string>
+    <string name="config_green">Green</string>
+    <string name="config_blue">Blue</string>
+    <string name="config_presets">Presets</string>
+    <string name="config_done">Done</string>
+    <string name="app_options_subtitle">Control moon widget options</string>
+    <string name="config_black">Black → transparent</string>
+    <string name="config_black_threshold">Black cutoff (0–255)</string>
+    <string name="config_reset">Reset</string>
+    <string name="config_glow">Slight glow (light side)</string>
+    <string name="config_glow_strength">Glow strength (0–100%)</string>
+    <string name="about_title">About</string>
+    <string name="about_text">Moon Phase widget (mphase)
+
+An Android home-screen widget that shows the current moon phase as an image, with black made transparent so the moon blends with any background. Accurate on-device phase (Jean Meeus, Astronomical Algorithms ch. 49); real moon imagery (NASA LROC, public domain); smooth terminator gradient; slight glow on the light side; adjustable dark-side transparency, color, black cutoff, and glow.
+
+Battery-minimal: no network, no background services, no wakelocks; daily check plus event-driven updates; rendered-image cache.
+
+Open source. Package com.mphase.</string>
+</resources>

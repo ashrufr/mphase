@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="?attr/colorSurface">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string.app_options_subtitle"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:layout_marginBottom="12dp" />
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+
+            <!-- DARK SIDE -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_dark_side" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
+
+            <!-- transparency -->
+            <TextView android:id="@+id/app_transparency_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_transparency" android:textColor="?attr/colorOnSurface" android:layout_marginTop="8dp" />
+            <com.google.android.material.slider.Slider android:id="@+id/app_dark_transparency" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueTo="100" android:value="70" />
+            <TextView android:id="@+id/app_transparency_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:text="70%" android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <!-- color -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_color" android:textColor="?attr/colorOnSurface" android:layout_marginTop="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <View android:id="@+id/app_color_preview" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginEnd="8dp" android:background="?attr/colorOnSurfaceVariant" />
+                <TextView android:id="@+id/app_color_hex" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="#161514" android:textColor="?attr/colorOnSurface" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_red" android:textColor="@android:color/holo_red_light" android:layout_marginTop="6dp" />
+            <com.google.android.material.slider.Slider android:id="@+id/app_seek_red" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueTo="255" android:value="22" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_green" android:textColor="@android:color/holo_green_light" android:layout_marginTop="4dp" />
+            <com.google.android.material.slider.Slider android:id="@+id/app_seek_green" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueTo="255" android:value="21" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_blue" android:textColor="@android:color/holo_blue_light" android:layout_marginTop="4dp" />
+            <com.google.android.material.slider.Slider android:id="@+id/app_seek_blue" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueTo="255" android:value="20" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_presets" android:textColor="?attr/colorOnSurfaceVariant" android:layout_marginTop="8dp" />
+            <LinearLayout android:id="@+id/app_preset_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp" />
+
+            <!-- SLIGHT GLOW (light side) -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_glow" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:textStyle="bold" android:layout_marginTop="16dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_glow_strength" android:textColor="?attr/colorOnSurface" android:layout_marginTop="4dp" />
+            <com.google.android.material.slider.Slider android:id="@+id/app_glow" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueTo="100" android:value="45" />
+            <TextView android:id="@+id/app_glow_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:text="45%" android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <!-- BLACK -> TRANSPARENT -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_black" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:textStyle="bold" android:layout_marginTop="16dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_black_threshold" android:textColor="?attr/colorOnSurface" android:layout_marginTop="4dp" />
+            <com.google.android.material.slider.Slider android:id="@+id/app_black_threshold" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueTo="255" android:value="0" />
+            <TextView android:id="@+id/app_black_threshold_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:text="0" android:textColor="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/app_about" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/about_title" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/app_reset" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/config_reset" android:layout_marginEnd="4dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/app_done" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/config_done" android:layout_marginStart="4dp" />
+    </LinearLayout>
+
+</LinearLayout>
