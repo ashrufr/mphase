@@ -67,6 +67,13 @@ pure Android framework.
   variant for Android 13 themed icons, `ic_launcher_round`): a white crescent
   moon with a faint glow, matching the widget.
 
+## GitHub
+
+Source lives in `ashrufr/mphase`. Create + push with `scripts/setup_github.sh`
+(requires `gh auth login`, or `GH_TOKEN=...`; `gh repo create` +
+`git@github.com:ashrufr/mphase.git`). In-app **About** screen
+(`MoonWidgetAboutActivity`) mirrors the `about_text`.
+
 ## Building
 
 Requirements: JDK 17+, Android SDK (platform 34, build-tools 34; `ANDROID_HOME`
