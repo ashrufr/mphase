@@ -61,6 +61,16 @@ class MoonPhaseCalculatorTest {
     }
 
     @Test
+    fun waningCrescent2026Dec03() {
+        // Dec 3 2026 is a Waning Crescent (~25% lit). The previous New Moon was
+        // 2026-11-09, the next is 2026-12-09, and Last Quarter was 2026-12-01 —
+        // so a naive equal-time-slice split misclassifies this as Last Quarter.
+        val state = MoonPhaseCalculator.current(Instant.parse("2026-12-03T03:13:00Z"))
+        assertEquals(MoonPhase.WANING_CRESCENT, state.phase)
+        assertTrue("illumination=${state.illumination}", state.illumination in 0.24..0.33)
+    }
+
+    @Test
     fun waxingWaningGibbousAndCrescent() {
         assertEquals(MoonPhase.WAXING_CRESCENT, phaseAt("2024-04-12T00:00:00Z"))
         assertEquals(MoonPhase.WAXING_GIBBOUS, phaseAt("2024-04-20T00:00:00Z"))

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -17,12 +18,37 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string.app_options_subtitle"
+        android:text="@string/app_options_subtitle"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:layout_marginBottom="12dp" />
 
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+
+            <!-- HEMISPHERE -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_hemisphere" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_hemisphere_hint" android:textColor="?attr/colorOnSurfaceVariant" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" />
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/app_hemisphere_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/app_hemisphere_north"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/hemisphere_north" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/app_hemisphere_south"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/hemisphere_south" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <!-- DARK SIDE -->
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/config_dark_side" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />

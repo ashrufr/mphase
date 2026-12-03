@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.widget.RemoteViews
 import java.time.Instant
 
@@ -28,11 +29,11 @@ object MoonWidgetRenderer {
     @Volatile private var cachedBitmap: Bitmap? = null
 
     fun update(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
-        val views = buildViews(context)
+        val views = buildViews(context, appWidgetId)
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 
-    fun buildViews(context: Context): RemoteViews {
+    fun buildViews(context: Context, appWidgetId: Int): RemoteViews {
         val state = MoonPhaseCalculator.current(Instant.now())
         val phase = state.phase
         val settings = MoonWidgetPrefs.load(context)
@@ -48,14 +49,14 @@ object MoonWidgetRenderer {
 
         views.setTextViewText(R.id.moon_phase_label, context.getString(phase.labelRes))
 
-        // Tap to force a refresh.
-        val refreshIntent = Intent(context, MoonWidgetProvider::class.java).apply {
-            action = MoonWidgetProvider.ACTION_REFRESH
+        // Tap to open the widget configuration screen.
+        val configIntent = Intent(context, MoonWidgetConfigActivity::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
-        val pendingIntent = PendingIntent.getBroadcast(
+        val pendingIntent = PendingIntent.getActivity(
             context,
-            0,
-            refreshIntent,
+            appWidgetId,
+            configIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         views.setOnClickPendingIntent(R.id.moon_root, pendingIntent)
@@ -69,7 +70,7 @@ object MoonWidgetRenderer {
      * (same phase, same dark-side color/transparency) cost nothing.
      */
     private fun renderedImage(context: Context, phase: MoonPhase, settings: MoonWidgetSettings): Bitmap? {
-        val key = "${phase.name}|${settings.darkColor}|${settings.darkAlpha}|${settings.blackThreshold}|${settings.glowStrength}"
+        val key = "${phase.name}|${settings.darkColor}|${settings.darkAlpha}|${settings.blackThreshold}|${settings.glowStrength}|${settings.hemisphere}"
 
         val cached = cachedBitmap
         if (key == cacheKey && cached != null && !cached.isRecycled) {
@@ -90,7 +91,7 @@ object MoonWidgetRenderer {
             return null
         }
 
-        val processed = MoonImageProcessor.process(
+        var processed = MoonImageProcessor.process(
             source = source,
             darkMask = darkMask,
             darkColor = settings.darkColor,
@@ -102,6 +103,15 @@ object MoonWidgetRenderer {
         source.recycle()
         darkMask?.recycle()
         litMask?.recycle()
+
+        // The southern-hemisphere sky view is rotated 180° relative to the
+        // north: the waxing/waning lit side swaps and surface features invert.
+        if (settings.hemisphere == Hemisphere.SOUTH) {
+            val matrix = Matrix().apply { postRotate(180f) }
+            val rotated = Bitmap.createBitmap(processed, 0, 0, processed.width, processed.height, matrix, true)
+            if (rotated != processed) processed.recycle()
+            processed = rotated
+        }
 
         cacheKey = key
         cachedBitmap = processed

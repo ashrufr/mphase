@@ -23,6 +23,11 @@ pure Android framework.
   domain) with correct phase shading, not a synthetic white disc. The
   **shadowed moon is still real, opaque dark moon** (darkened texture +
   faint earthshine), not pure black; only empty space is black.
+- **Hemisphere (North / South).** The southern-hemisphere sky view of the Moon
+  is rotated 180° relative to the north (waxing/waning lit side swaps and
+  surface features invert). A **Hemisphere** selector (`North` default /
+  `South`) in both the configure screen and the app frontend flips the rendered
+  image at render time via `MoonWidgetRenderer` — no duplicate assets needed.
 - **Black → transparent.** Images ship on a pure black background; at runtime
   every black pixel (`#000000`) is converted to full transparency
   (`Color.TRANSPARENT`). The widget background is transparent too, so the moon
@@ -38,29 +43,32 @@ pure Android framework.
   and dark, the dark-side mask carries `1-shade` as gradient alpha, and the
   app blends lit→dark + opaque→(user transparency) across it.
 - **Frontend: dark-side controls.** A **configuration screen** lets you set the
-  dark (shadowed) side's **transparency** (0–100%, default **70%**) and **color**
-  (RGB sliders + presets + live preview + hex). Android launches it when you
-  add the widget; re-open it to edit. Saved in `SharedPreferences`
-  (`MoonWidgetPrefs`) and applied at render time; all widgets refresh on save.
+  **hemisphere** (North/South) and the dark (shadowed) side's **transparency**
+  (0–100%, default **70%**) and **color** (RGB sliders + presets + live preview
+  + hex). Android launches it when you add the widget; **tapping the widget
+  re-opens it** to edit. Saved
+  in `SharedPreferences` (`MoonWidgetPrefs`) and applied at render time; all
+  widgets refresh on save.
 - **Modern Material 3 UI.** `androidx.appcompat` + `com.google.android.material`
   (Material 3), `Theme.Material3.DayNight.NoActionBar`, `MaterialButton`,
   `Slider`, Material color tokens, dark surfaces; `android.useAndroidX=true`.
   (The home-screen widget itself stays `RemoteViews`.)
 - **App frontend.** A **launchable app** (`MoonWidgetAppActivity`, `MAIN` +
-  `LAUNCHER`) controls **all options** in one screen: dark-side transparency +
-  color, **black→transparent cutoff** (0–255, `0`=exact `#000000`), and
-  **Reset**; **Done** saves + refreshes every widget. Shares the same
+  `LAUNCHER`) controls **all options** in one screen: hemisphere, dark-side
+  transparency + color, **black→transparent cutoff** (0–255, `0`=exact
+  `#000000`), and **Reset**; **Done** saves + refreshes every widget. Shares the same
   `MoonWidgetPrefs` as the widget-configure screen.
 - **Minimal battery.** No background services, wakelocks, network, or polling;
   no `ACTION_TIME_TICK`. A **daily** periodic check (`updatePeriodMillis=86400000`,
   Android also throttles in Doze/idle), plus event-driven refresh (clock/
-  timezone change, boot, tap, resize, settings change). The expensive rendered
-  bitmap is **cached** and only recomputed when the moon phase or dark-side
-  settings change; `RemoteViews` reuses it. `updatePeriodMillis=0` would go
+  timezone change, boot, resize, settings change). The expensive rendered
+  bitmap is **cached** and only recomputed when the moon phase, hemisphere, or
+  dark-side settings change; `RemoteViews` reuses it. `updatePeriodMillis=0` would go
   fully event-driven at the cost of possibly missing a phase-boundary flip.
 - **Stays up to date.** Refreshes daily, on widget
-  add/enable/resize, when the clock or timezone changes, after boot, and when
-  the user taps the widget.
+  add/enable/resize, when the clock or timezone changes, and after boot.
+- **Tap to configure.** Tapping the widget opens the configuration screen
+  (hemisphere, dark-side transparency/color); saving refreshes every widget.
 - **Works offline** and is timezone-independent (the phase is a UTC instant).
 - **App icon.** Adaptive icon (`res/mipmap-anydpi-v26/ic_launcher*.xml`,
   `res/drawable/ic_launcher_foreground.xml`, black background, **monochrome**
@@ -91,32 +99,36 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Then on the launcher: **long-press home screen → Widgets → Moon Phase**, drag
-onto the home screen, resize as desired. Tap the widget to force a refresh.
+onto the home screen, resize as desired. Tap the widget to open its settings.
 
 ## How it works
 
 ### Moon phase calculation — `MoonPhaseCalculator.kt`
 
-A pure-Kotlin implementation of **Jean Meeus, *Astronomical Algorithms*,
-Chapter 49 ("Phases of the Moon")**:
+A pure-Kotlin implementation of **Jean Meeus, *Astronomical Algorithms***:
 
-1. Find accurate **New Moon** times bracketing `now`. Lunation `k=0` is
-   2000-01-06; the base `JDE0 = 2451550.09766 + 29.530588861·k + …` is corrected
-   with Meeus' periodic terms (Sun/Moon mean anomalies, argument of latitude,
-   node, eccentricity `E` factors) plus the small planetary `A1…A14` term.
-   Resulting event times are accurate to well under a minute.
-2. Compute the fractional position `p` inside the current lunation
-   (0 at last New Moon → 1 at next New Moon), using the **actual** length of
-   this lunation (no drift from a fixed average period).
-3. Classify into 8 equal regions: `index = floor((p + 1/16) · 8) mod 8`
-   (0 = New Moon, 2 = First Quarter, 4 = Full Moon, 6 = Last Quarter).
-   Boundaries sit halfway between events. Also exposes illuminated fraction
-   and age in days.
+1. **New Moon times** (ch. 49, "Phases of the Moon") are computed to bracket
+   `now`. Lunation `k=0` is 2000-01-06; the base
+   `JDE0 = 2451550.09766 + 29.530588861·k + …` is corrected with Meeus' periodic
+   terms (Sun/Moon mean anomalies, argument of latitude, node, eccentricity `E`
+   factors) plus the small planetary `A1…A14` term. Event times are accurate to
+   well under a minute. These give the **lunation age/length**.
+2. **Phase selection** uses the true geocentric **elongation** of the Moon from
+   the Sun — the quantity almanacs use — rather than an equal-time split of the
+   lunation. The Sun's ecliptic longitude comes from ch. 25; the Moon's from
+   ch. 47 (table 47.A, 60 periodic terms plus the A1/A2/A3 corrections). This
+   follows the Moon's non-uniform motion, so boundaries are exact (the naive
+   equal-slice method can be off by hours and pick the wrong phase/image).
+   With elongation `e` (0 = New, 90 = First Quarter, 180 = Full,
+   270 = Last Quarter): `index = floor((e/360 + 1/16) · 8) mod 8`, boundaries
+   halfway between principal phases; illuminated fraction
+   `= (1 − cos e) / 2`.
+3. Also exposes the lunation fraction, illuminated fraction and age in days.
 
 Verified by `MoonPhaseCalculatorTest` against known events
 (e.g. New Moon 2000-01-06, New Moon 2024-04-08 total solar eclipse,
-First Quarter 2024-04-15, Full Moon 2024-04-23, Last Quarter 2024-04-30,
-and a full-cycle walk).
+First Quarter 2024-04-15, Full Moon 2024-04-23, a full-cycle walk, and a
+regression for 2026-12-03, which is a Waning Crescent and not Last Quarter).
 
 ### Moon images — `tools/generate_moon_images.py`
 
@@ -156,7 +168,7 @@ black areas reveal whatever is behind the widget.
 ### Widget wiring
 
 - `MoonWidgetProvider` — `AppWidgetProvider`; `onUpdate`, `onReceive`,
-  tap-to-refresh (`ACTION_REFRESH` `PendingIntent`), refresh-all.
+  refresh-all. Tapping the widget opens `MoonWidgetConfigActivity`.
 - `MoonWidgetRenderer` — builds `RemoteViews`: loads the phase drawable
   (`inScaled=false`), converts black→transparent, sets image + label.
 - `app/src/main/res/xml/moon_widget_info.xml` — `appwidget-provider` metadata

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -18,6 +19,37 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:text="@string/config_hemisphere"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:layout_marginTop="8dp" />
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/hemisphere_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:singleSelection="true"
+        app:selectionRequired="true">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/hemisphere_north"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/hemisphere_north" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/hemisphere_south"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/hemisphere_south" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:text="@string/config_dark_side"
         android:textColor="?attr/colorOnSurface"
         android:textSize="16sp"
@@ -32,7 +64,7 @@
         android:text="@string/config_transparency"
         android:textColor="?attr/colorOnSurface"
         android:layout_marginTop="12dp" />
-    <SeekBar
+    <com.google.android.material.slider.Slider
         android:id="@+id/dark_transparency"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

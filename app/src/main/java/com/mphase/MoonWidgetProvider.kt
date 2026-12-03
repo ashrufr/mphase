@@ -13,8 +13,9 @@ import android.content.Intent
  *  - periodically via `updatePeriodMillis` in `@xml/moon_widget_info`,
  *  - when the widget is added/enabled/resized,
  *  - when the system clock or timezone changes,
- *  - after device boot,
- *  - when the user taps the widget ([ACTION_REFRESH]).
+ *  - after device boot.
+ *
+ * Tapping the widget opens [MoonWidgetConfigActivity] instead of refreshing.
  */
 class MoonWidgetProvider : AppWidgetProvider() {
 
@@ -48,7 +49,6 @@ class MoonWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_BOOT_COMPLETED,
-            ACTION_REFRESH,
             -> refreshAll(context)
         }
     }
@@ -58,9 +58,5 @@ class MoonWidgetProvider : AppWidgetProvider() {
         val componentName = ComponentName(context, MoonWidgetProvider::class.java)
         val ids = appWidgetManager.getAppWidgetIds(componentName)
         if (ids.isNotEmpty()) onUpdate(context, appWidgetManager, ids)
-    }
-
-    companion object {
-        const val ACTION_REFRESH = "com.mphase.action.REFRESH"
     }
 }

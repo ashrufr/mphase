@@ -9,12 +9,14 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import android.widget.TextView
 
 /**
- * Frontend (app-widget configuration activity) to control the dark side of the
- * moon: **transparency** (0..100%) and **color**.
+ * Frontend (app-widget configuration activity) to control the **hemisphere**
+ * (North/South, the south flips the image 180°) and the dark side of the moon:
+ * **transparency** (0..100%) and **color**.
  *
  * Registered via `android:configure` in `@xml/moon_widget_info`. Settings are
  * persisted in [MoonWidgetPrefs] and applied at render time by
@@ -33,6 +35,7 @@ class MoonWidgetConfigActivity : AppCompatActivity() {
     private lateinit var blueSeek: Slider
     private lateinit var colorPreview: View
     private lateinit var colorHex: TextView
+    private lateinit var hemisphereGroup: MaterialButtonToggleGroup
 
     /** Preset dark-side colors. */
     private val presets = intArrayOf(
@@ -64,11 +67,15 @@ class MoonWidgetConfigActivity : AppCompatActivity() {
         blueSeek = findViewById(R.id.seek_blue)
         colorPreview = findViewById(R.id.color_preview)
         colorHex = findViewById(R.id.color_hex)
+        hemisphereGroup = findViewById(R.id.hemisphere_group)
 
         // Load persisted settings.
         val settings = MoonWidgetPrefs.load(this)
         transparencySeek.value = settings.darkTransparencyPercent.toFloat()
         setColor(settings.darkColor and 0xFFFFFF, updateSeekbars = true)
+        hemisphereGroup.check(
+            if (settings.hemisphere == Hemisphere.SOUTH) R.id.hemisphere_south else R.id.hemisphere_north,
+        )
         updateTransparencyLabel()
 
         val listener = Slider.OnChangeListener { _, _, _ ->
@@ -125,6 +132,11 @@ class MoonWidgetConfigActivity : AppCompatActivity() {
         val settings = MoonWidgetPrefs.load(this).copy(
             darkTransparencyPercent = transparencySeek.value.toInt().coerceIn(0, 100),
             darkColor = currentColor() or (0xFF shl 24),
+            hemisphere = if (hemisphereGroup.checkedButtonId == R.id.hemisphere_south) {
+                Hemisphere.SOUTH
+            } else {
+                Hemisphere.NORTH
+            },
         )
         MoonWidgetPrefs.save(this, settings)
 

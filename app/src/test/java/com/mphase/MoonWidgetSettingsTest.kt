@@ -32,4 +32,10 @@ class MoonWidgetSettingsTest {
     fun glowStrengthDefault() {
         assertEquals(0.45f, MoonWidgetSettings().glowStrength, 0.0001f)
     }
+
+    @Test
+    fun hemisphereDefaultsToNorth() {
+        assertEquals(Hemisphere.NORTH, MoonWidgetSettings().hemisphere)
+        assertEquals(Hemisphere.SOUTH, MoonWidgetSettings(hemisphere = Hemisphere.SOUTH).hemisphere)
+    }
 }

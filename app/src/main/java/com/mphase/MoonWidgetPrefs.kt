@@ -3,6 +3,9 @@ package com.mphase
 import android.content.Context
 import android.content.SharedPreferences
 
+/** Observer hemisphere. The southern sky view of the Moon is rotated 180°. */
+enum class Hemisphere { NORTH, SOUTH }
+
 /**
  * Persisted settings for the moon widget's dark (shadowed) side.
  *
@@ -25,6 +28,12 @@ data class MoonWidgetSettings(
      * [DEFAULT_GLOW_STRENGTH]; `0.0` = no glow.
      */
     val glowStrength: Float = DEFAULT_GLOW_STRENGTH,
+    /**
+     * Observer hemisphere. The Moon appears rotated 180° in the southern
+     * hemisphere (waxing/waning sides and surface features flip), so the image
+     * is flipped accordingly. Default [Hemisphere.NORTH].
+     */
+    val hemisphere: Hemisphere = Hemisphere.NORTH,
 ) {
     /** Dark-side alpha actually applied, 0..255. */
     val darkAlpha: Int
@@ -46,6 +55,7 @@ object MoonWidgetPrefs {
     private const val KEY_DARK_COLOR = "dark_color"
     private const val KEY_BLACK_THRESHOLD = "black_threshold"
     private const val KEY_GLOW_STRENGTH = "glow_strength"
+    private const val KEY_HEMISPHERE = "hemisphere"
 
     fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -57,6 +67,9 @@ object MoonWidgetPrefs {
             darkColor = p.getInt(KEY_DARK_COLOR, MoonWidgetSettings.DEFAULT_DARK_COLOR),
             blackThreshold = p.getInt(KEY_BLACK_THRESHOLD, MoonWidgetSettings.DEFAULT_BLACK_THRESHOLD),
             glowStrength = p.getFloat(KEY_GLOW_STRENGTH, MoonWidgetSettings.DEFAULT_GLOW_STRENGTH),
+            hemisphere = runCatching {
+                Hemisphere.valueOf(p.getString(KEY_HEMISPHERE, Hemisphere.NORTH.name)!!)
+            }.getOrDefault(Hemisphere.NORTH),
         )
     }
 
@@ -66,6 +79,7 @@ object MoonWidgetPrefs {
             .putInt(KEY_DARK_COLOR, settings.darkColor or (0xFF shl 24))
             .putInt(KEY_BLACK_THRESHOLD, settings.blackThreshold.coerceIn(0, 255))
             .putFloat(KEY_GLOW_STRENGTH, settings.glowStrength.coerceIn(0f, 1f))
+            .putString(KEY_HEMISPHERE, settings.hemisphere.name)
             .apply()
     }
 }

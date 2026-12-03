@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import android.widget.TextView
 
@@ -17,6 +18,7 @@ import android.widget.TextView
  * persist and refresh all placed moon widgets.
  *
  * Options:
+ *  - Hemisphere (North / South; the south flips the image 180°)
  *  - Dark side transparency (0–100%)
  *  - Dark side color (RGB + presets + live preview + hex)
  *  - Black→transparent cutoff ("black cutoff", 0–255; `0` = exact `#000000`)
@@ -38,6 +40,7 @@ class MoonWidgetAppActivity : AppCompatActivity() {
     private lateinit var blackThresholdValue: TextView
     private lateinit var glowSeek: Slider
     private lateinit var glowValue: TextView
+    private lateinit var hemisphereGroup: MaterialButtonToggleGroup
 
     private val presets = intArrayOf(
         Color.BLACK,
@@ -65,6 +68,7 @@ class MoonWidgetAppActivity : AppCompatActivity() {
         blackThresholdValue = findViewById(R.id.app_black_threshold_value)
         glowSeek = findViewById(R.id.app_glow)
         glowValue = findViewById(R.id.app_glow_value)
+        hemisphereGroup = findViewById(R.id.app_hemisphere_group)
 
         loadIntoUi(MoonWidgetPrefs.load(this))
 
@@ -104,6 +108,9 @@ class MoonWidgetAppActivity : AppCompatActivity() {
         setColor(s.darkColor and 0xFFFFFF)
         blackThresholdSeek.value = s.blackThreshold.toFloat()
         glowSeek.value = (s.glowStrength * 100f).coerceIn(0f, 100f)
+        hemisphereGroup.check(
+            if (s.hemisphere == Hemisphere.SOUTH) R.id.app_hemisphere_south else R.id.app_hemisphere_north,
+        )
         updatePreview()
         updateValueLabels()
     }
@@ -135,6 +142,11 @@ class MoonWidgetAppActivity : AppCompatActivity() {
             darkColor = currentColor() or (0xFF shl 24),
             blackThreshold = blackThresholdSeek.value.toInt().coerceIn(0, 255),
             glowStrength = glowSeek.value.coerceIn(0f, 100f) / 100f,
+            hemisphere = if (hemisphereGroup.checkedButtonId == R.id.app_hemisphere_south) {
+                Hemisphere.SOUTH
+            } else {
+                Hemisphere.NORTH
+            },
         )
         MoonWidgetPrefs.save(this, settings)
         MoonWidgetRenderer.clearCache()

@@ -14,6 +14,10 @@
     <string name="phase_last_quarter">Last Quarter</string>
     <string name="phase_waning_crescent">Waning Crescent</string>
     <string name="config_title">Moon Phase widget</string>
+    <string name="config_hemisphere">Hemisphere</string>
+    <string name="config_hemisphere_hint">Southern hemisphere flips the moon 180°</string>
+    <string name="hemisphere_north">North</string>
+    <string name="hemisphere_south">South</string>
     <string name="config_dark_side">Dark side</string>
     <string name="config_transparency">Transparency</string>
     <string name="config_transparency_value">%d%%</string>

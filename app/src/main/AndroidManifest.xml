@@ -20,7 +20,6 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="com.mphase.action.REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
