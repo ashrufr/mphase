@@ -148,10 +148,12 @@ python3 tools/generate_moon_images.py app/src/main/res/drawable [texture.jpg]
 ```
 
 **Output** (RGBA PNG, 256×256): opaque real Moon inside the disc — lit =
-real texture, shadowed = darkened real texture + faint **earthshine**
-(`SHADOW=0.16`, `EARTHSHINE=0.02`), no channel pure black so dark moon is
-never mistaken for empty space; **empty space = pure black**; **slight glow**
-= soft white-with-partial-alpha outer halo (`glow=blur(lit)`,
+real texture lifted by a soft camera-style exposure curve
+(`1 - exp(-LIT_EXPOSURE·x)`, `LIT_EXPOSURE=2.5`) so the night-sky Moon is
+bright without clipping highlight detail, shadowed = darkened real texture +
+faint **earthshine** (`SHADOW=0.16`, `EARTHSHINE=0.02`), no channel pure black
+so dark moon is never mistaken for empty space; **empty space = pure black**;
+**slight glow** = soft white-with-partial-alpha outer halo (`glow=blur(lit)`,
 `GLOW_STRENGTH=0.45`, `GLOW_RADIUS=8`, `GLOW_PASSES=2`). Pure-black space is
 later removed; everything else is preserved.
 

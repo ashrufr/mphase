@@ -18,8 +18,11 @@ and sphere geometry + a directional sun decides lit vs shadowed:
     lambda = 0 New, pi/2 First Quarter, pi Full, 3pi/2 Last Quarter
     lit <=> n . s > 0
 
-Lit pixels show the REAL moon texture; shadowed pixels and empty space are
-pure black (#000000); the app converts black to transparent at runtime
+Lit pixels show the REAL moon texture, lifted by a soft camera-style exposure
+curve (`1 - exp(-LIT_EXPOSURE·x)`) so the lit moon looks as bright as it does
+in the night sky while highlights roll off instead of clipping. Shadowed
+pixels keep darkened real texture + faint earthshine; empty space is pure black
+(#000000); the app converts black to transparent at runtime
 (`BlackTransparency`). Output is RGBA PNG (color type 6).
 
 SLIGHT GLOW
@@ -49,6 +52,13 @@ RADIUS_FRACTION = 0.46  # disc radius as fraction of output size
 
 # --- terminator / gradient --------------------------------------------------
 TERMINATOR_WIDTH = 0.18  # smooth transition width at the day/night boundary (n.s units)
+
+# --- brightness / exposure --------------------------------------------------
+# Real lunar texture maps are mid-grey; the Moon as seen at night is much
+# brighter. A soft exposure curve lifts midtones and rolls highlights off
+# toward white (no hard clipping, black stays black):
+#     toned = 1 - exp(-LIT_EXPOSURE * tex)
+LIT_EXPOSURE = 2.5  # higher = brighter lit moon
 
 # --- shadowed moon ---------------------------------------------------------
 SHADOW = 0.16       # shadowed side keeps real dark terrain at this brightness
@@ -128,12 +138,25 @@ def _smoothstep(edge0, edge1, x):
     return t * t * (3.0 - 2.0 * t)
 
 
+def _expose(tex_px, exposure=LIT_EXPOSURE):
+    """Camera-style exposure curve: brighter midtones, soft highlight rolloff.
+
+    `1 - exp(-exposure*x)` is monotonic, maps 0 -> 0 (black stays black) and
+    approaches 1 asymptotically, so bright lunar highlands brighten without
+    hard clipping that would lose surface detail.
+    """
+    return 1.0 - np.exp(-exposure * tex_px)
+
+
 def render_phase(tex, lam, size=OUT_SIZE, radius_fraction=RADIUS_FRACTION,
-                 terminator_width=TERMINATOR_WIDTH):
+                 terminator_width=TERMINATOR_WIDTH, lit_exposure=LIT_EXPOSURE):
     """Return (rgb, lit, inside, shade).
 
-    rgb    [size,size,3] real-moon color; `shade` applies a **smooth terminator**
-           gradient at the day/night boundary instead of a hard cut:
+    rgb    [size,size,3] real-moon color; the sampled texture is first lifted
+           by the soft exposure curve `_expose(tex, lit_exposure)` so the lit
+           moon is as bright as it appears at night. `shade` applies a **smooth
+           terminator** gradient at the day/night boundary instead of a hard
+           cut:
              w = smoothstep(-w, +w, n.s)            litness 0..1
              brightness = SHADOW + (1-SHADOW)*w      smooth lit<->dark
     lit    [size,size] 1 on the (geometrically) lit half (n.s > 0), for glow
@@ -168,7 +191,7 @@ def render_phase(tex, lam, size=OUT_SIZE, radius_fraction=RADIUS_FRACTION,
                 lat = math.asin(max(-1.0, min(1.0, ny)))
                 u = (lon / math.pi + 1.0) / 2.0
                 v = 0.5 - lat / math.pi
-                tex_px = sample(u, v)
+                tex_px = _expose(sample(u, v), lit_exposure)
                 inside[py, px] = 1.0
                 nxs = x * sx + z * sz                    # lighting cosine
                 wgt = _smoothstep(-w, w, nxs)            # smooth litness 0..1
