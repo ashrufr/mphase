@@ -9,6 +9,22 @@ computed on-device. (A network connection is only needed to *regenerate* the
 images; the app ships ready-made PNGs.) Uses Material 3 / AndroidX; otherwise
 pure Android framework.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/app.png" width="30%" alt="Moon Phase app settings" />
+  <img src="docs/screenshots/configure.png" width="30%" alt="Widget configuration screen" />
+  <img src="docs/screenshots/widget.png" width="30%" alt="Moon Phase home-screen widget" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/app-advanced.png" width="30%" alt="Glow strength and black cutoff controls" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/phases.png" width="80%" alt="The eight principal moon phases" />
+</p>
+
 ## Features
 
 - **Current phase, computed accurately.** The widget picks one of the eight
