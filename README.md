@@ -53,13 +53,15 @@ CC BY-SA attribution are documented in `docs/DEATH_STAR_ASSET.md`.
 - **Death Star option.** A persisted **Death Star** checkbox in both
   configuration screens replaces the moon source image with a real 256×256
   `moon_death_star` asset derived from a CC BY-SA photograph of the Death Star
-  filming model; it is **off by default**. The asset is aligned to the existing
-  moon-phase disc geometry, so the **current phase’s `darkMask`/`litMask` shade
-  it exactly like the moon**. The same dark-side transparency/color, black
-  cutoff, glow, black→transparent, hemisphere orientation, caching, and
-  scheduled refreshes apply. The phase name and calculation remain unchanged;
-  **South** rotates the shaded Death Star 180°. Attribution and share-alike
-  details are in `docs/DEATH_STAR_ASSET.md`, and the packaged notice is
+  filming model; it is **off by default**. Eight `death_star_*.png` phase
+  assets are generated from that real source with the **same pre-rendered
+  terminator, shadow, and earthshine shading model as the moon images**. The
+  renderer then applies the same current-phase `darkMask`/`litMask`,
+  dark-side transparency/color, black cutoff, glow, black→transparent,
+  hemisphere orientation, caching, and scheduled refreshes. The phase name and
+  calculation remain unchanged; **South** rotates the shaded Death Star 180°.
+  Attribution and share-alike details are in
+  `docs/DEATH_STAR_ASSET.md`, and the packaged notice is
   `app/src/main/assets/DEATH_STAR_ATTRIBUTION.txt`.
 - **Hemisphere (North / South).** The southern-hemisphere sky view of the Moon
   is rotated 180° relative to the north (waxing/waning lit side swaps and
@@ -247,7 +249,10 @@ app/src/main/java/com/mphase/
     MoonPhaseCalculator.kt      Meeus ch.49 phase engine
     MoonPhase.kt                8-phase enum -> drawable + label
     BlackTransparency.kt        black -> transparent pixel conversion
-app/src/main/res/...            layout, widget info, strings, 8 moon PNGs
+app/src/main/res/...            layout, widget info, strings, 8 moon PNGs,
+                                8 phase-shaded Death Star PNGs
 app/src/test/java/com/mphase/   JVM unit tests
-tools/generate_moon_images.py   image generator
+tools/generate_moon_images.py   moon image generator
+tools/generate_death_star_images.py
+                                Death Star phase image generator
 ```

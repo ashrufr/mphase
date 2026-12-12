@@ -18,9 +18,17 @@ The source photograph was:
 3. Aligned to the existing moon-phase disc geometry.
 4. Given an antialiased circular alpha mask.
 5. Saved as an RGBA PNG with transparent/black space outside the disc.
+6. Used as the source for eight phase-specific `death_star_*.png` assets.
+   Those assets apply the same smooth terminator, `SHADOW`, and `EARTHSHINE`
+   shading model as the moon images, using the existing moon dark masks.
 
-The derived asset remains subject to the source attribution and share-alike terms. This file documents the attribution; it does not claim that the asset is original artwork or a NASA/public-domain image.
+The derived assets remain subject to the source attribution and share-alike terms. This file documents the attribution; it does not claim that the asset is original artwork or a NASA/public-domain image.
 
 README previews are in `docs/images/death-star.png` and
 `docs/images/death-star-phases.png`; the phase sheet is rendered by the app’s
-Android renderer using the same source asset and moon-phase masks.
+Android renderer using the phase-specific assets and shared moon masks.
+Regenerate the phase assets with:
+
+```bash
+python3 tools/generate_death_star_images.py
+```

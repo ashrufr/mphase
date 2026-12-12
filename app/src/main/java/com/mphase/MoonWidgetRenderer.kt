@@ -82,11 +82,11 @@ object MoonWidgetRenderer {
         // background-blending bitmap: pure black removed AND shadowed (dark)
         // moon recolored + re-alphased per user settings.
         val options = BitmapFactory.Options().apply { inScaled = false }
-        val sourceImageRes = if (settings.deathStar) R.drawable.moon_death_star else phase.imageRes
+        val sourceImageRes = if (settings.deathStar) phase.deathStarImageRes else phase.imageRes
         val source = BitmapFactory.decodeResource(context.resources, sourceImageRes, options)
-        // The real Death Star source is aligned to the same 256px disc as the
-        // moon assets, so the current phase's masks shade it exactly like the
-        // moon: dark-side transparency/color, lit-side glow, and terminator.
+        // Death Star phase assets are pre-shaded with the same terminator,
+        // shadow, and earthshine formula as the moon assets. The shared phase
+        // masks then apply the same runtime dark-side and glow controls.
         val darkMask = BitmapFactory.decodeResource(context.resources, phase.darkMaskRes, options)
         val litMask = BitmapFactory.decodeResource(context.resources, phase.litMaskRes, options)
 
