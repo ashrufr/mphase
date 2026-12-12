@@ -25,6 +25,17 @@ pure Android framework.
   <img src="docs/screenshots/phases.png" width="80%" alt="The eight principal moon phases" />
 </p>
 
+## Death Star preview
+
+<p align="center">
+  <img src="docs/images/death-star.png" width="18%" alt="Real Death Star source asset" />
+  <img src="docs/images/death-star-phases.png" width="78%" alt="Death Star shaded by the eight moon phases" />
+</p>
+
+The phase sheet is rendered by the app’s current Android renderer from the real
+source asset and the existing moon-phase masks. The source, modifications, and
+CC BY-SA attribution are documented in `docs/DEATH_STAR_ASSET.md`.
+
 ## Features
 
 - **Current phase, computed accurately.** The widget picks one of the eight
@@ -39,6 +50,17 @@ pure Android framework.
   domain) with correct phase shading, not a synthetic white disc. The
   **shadowed moon is still real, opaque dark moon** (darkened texture +
   faint earthshine), not pure black; only empty space is black.
+- **Death Star option.** A persisted **Death Star** checkbox in both
+  configuration screens replaces the moon source image with a real 256×256
+  `moon_death_star` asset derived from a CC BY-SA photograph of the Death Star
+  filming model; it is **off by default**. The asset is aligned to the existing
+  moon-phase disc geometry, so the **current phase’s `darkMask`/`litMask` shade
+  it exactly like the moon**. The same dark-side transparency/color, black
+  cutoff, glow, black→transparent, hemisphere orientation, caching, and
+  scheduled refreshes apply. The phase name and calculation remain unchanged;
+  **South** rotates the shaded Death Star 180°. Attribution and share-alike
+  details are in `docs/DEATH_STAR_ASSET.md`, and the packaged notice is
+  `app/src/main/assets/DEATH_STAR_ATTRIBUTION.txt`.
 - **Hemisphere (North / South).** The southern-hemisphere sky view of the Moon
   is rotated 180° relative to the north (waxing/waning lit side swaps and
   surface features invert). A **Hemisphere** selector (`North` default /
@@ -59,33 +81,48 @@ pure Android framework.
   and dark, the dark-side mask carries `1-shade` as gradient alpha, and the
   app blends lit→dark + opaque→(user transparency) across it.
 - **Frontend: dark-side controls.** A **configuration screen** lets you set the
-  **hemisphere** (North/South) and the dark (shadowed) side's **transparency**
-  (0–100%, default **70%**) and **color** (RGB sliders + presets + live preview
-  + hex). Android launches it when you add the widget; **tapping the widget
-  re-opens it** to edit. Saved
-  in `SharedPreferences` (`MoonWidgetPrefs`) and applied at render time; all
-  widgets refresh on save.
+  **hemisphere** (North/South), **Death Star**, and the dark (shadowed) side's
+  **transparency** (0–100%, default **70%**) and **color** (RGB sliders +
+  presets + live preview + hex). Android launches it when you add the widget;
+  **tapping the widget re-opens it** to edit. Saved in `SharedPreferences`
+  (`MoonWidgetPrefs`) and applied at render time; all widgets refresh on save.
 - **Modern Material 3 UI.** `androidx.appcompat` + `com.google.android.material`
   (Material 3), `Theme.Material3.DayNight.NoActionBar`, `MaterialButton`,
   `Slider`, Material color tokens, dark surfaces; `android.useAndroidX=true`.
   (The home-screen widget itself stays `RemoteViews`.)
 - **App frontend.** A **launchable app** (`MoonWidgetAppActivity`, `MAIN` +
-  `LAUNCHER`) controls **all options** in one screen: hemisphere, dark-side
-  transparency + color, **black→transparent cutoff** (0–255, `0`=exact
-  `#000000`), and **Reset**; **Done** saves + refreshes every widget. Shares the same
+  `LAUNCHER`) controls **all options** in one screen: hemisphere, **Death
+  Star**, dark-side transparency + color, **black→transparent cutoff**
+  (0–255, `0`=exact `#000000`), and **Reset**; **Done** saves + refreshes
+  every widget. Shares the same
   `MoonWidgetPrefs` as the widget-configure screen.
-- **Minimal battery.** No background services, wakelocks, network, or polling;
-  no `ACTION_TIME_TICK`. A **daily** periodic check (`updatePeriodMillis=86400000`,
-  Android also throttles in Doze/idle), plus event-driven refresh (clock/
-  timezone change, boot, resize, settings change). The expensive rendered
-  bitmap is **cached** and only recomputed when the moon phase, hemisphere, or
-  dark-side settings change; `RemoteViews` reuses it. `updatePeriodMillis=0` would go
-  fully event-driven at the cost of possibly missing a phase-boundary flip.
-- **Stays up to date.** Refreshes daily, on widget
-  add/enable/resize, when the clock or timezone changes, and after boot.
+- **Midnight refresh.** A one-shot `AlarmManager.RTC_WAKEUP` alarm targets the
+  next local **00:00**, is re-scheduled after each midnight firing, and renders
+  every placed widget. The rendered cache is cleared at midnight. Android’s
+  local timezone determines which midnight is meant. With
+  `SCHEDULE_EXACT_ALARM` granted, `setExactAndAllowWhileIdle` is used; otherwise
+  the app falls back to `setAndAllowWhileIdle`. **Android/OS scheduling rules
+  (Doze, battery restrictions, exact-alarm permission, device idle quotas) can
+  delay delivery; 00:00 is the requested trigger, not a hard real-time
+  guarantee.** Scheduling is restored on widget add/update, boot, clock changes,
+  and timezone changes; it is cancelled when the last widget is removed.
+- **Minimal battery.** No background services, app wakelocks, network, or
+  polling; no `ACTION_TIME_TICK`. An inexact **daily periodic check**
+  (`updatePeriodMillis=86400000`, additionally throttled by Android in
+  Doze/idle) remains as a fallback, plus event-driven refresh (clock/timezone
+  change, boot, resize, settings change). The expensive rendered bitmap is
+  **cached** and recomputed only when the moon phase, hemisphere, **Death
+  Star**, dark-side settings, black cutoff, or glow change—or when a render
+  explicitly clears the cache, including local midnight. `RemoteViews` are
+  re-sent even when cached pixels are reused. `updatePeriodMillis=0` would rely
+  only on explicit triggers.
+- **Stays up to date.** Refreshes at local midnight, daily, on widget
+  add/enable/resize, when the clock or timezone changes, when settings change,
+  and after boot.
 - **Tap to configure.** Tapping the widget opens the configuration screen
   (hemisphere, dark-side transparency/color); saving refreshes every widget.
-- **Works offline** and is timezone-independent (the phase is a UTC instant).
+- **Works offline.** Moon-phase calculation uses UTC instants; midnight
+  scheduling uses the device’s local timezone.
 - **App icon.** Adaptive icon (`res/mipmap-anydpi-v26/ic_launcher*.xml`,
   `res/drawable/ic_launcher_foreground.xml`, black background, **monochrome**
   variant for Android 13 themed icons, `ic_launcher_round`): a white crescent
@@ -186,7 +223,8 @@ black areas reveal whatever is behind the widget.
 ### Widget wiring
 
 - `MoonWidgetProvider` — `AppWidgetProvider`; `onUpdate`, `onReceive`,
-  refresh-all. Tapping the widget opens `MoonWidgetConfigActivity`.
+  refresh-all; local-midnight scheduling. Tapping the widget opens
+  `MoonWidgetConfigActivity`.
 - `MoonWidgetRenderer` — builds `RemoteViews`: loads the phase drawable
   (`inScaled=false`), converts black→transparent, sets image + label.
 - `app/src/main/res/xml/moon_widget_info.xml` — `appwidget-provider` metadata
@@ -195,8 +233,9 @@ black areas reveal whatever is behind the widget.
 - `app/src/main/res/layout/widget_moon.xml` — transparent container,
   `fitCenter` `ImageView` + phase-name label.
 - `app/src/main/AndroidManifest.xml` — exported=false `APPWIDGET_UPDATE`
-  receiver (+ `TIME_SET`, `TIMEZONE_CHANGED`, `BOOT_COMPLETED`, `REFRESH`)
-  and `RECEIVE_BOOT_COMPLETED` permission. No launcher activity required.
+  receiver (+ `TIME_SET`, `TIMEZONE_CHANGED`, `BOOT_COMPLETED`,
+  `MIDNIGHT_REFRESH`), `RECEIVE_BOOT_COMPLETED`, and `SCHEDULE_EXACT_ALARM`
+  permissions. No launcher activity required.
 
 ## Project layout
 
@@ -204,6 +243,7 @@ black areas reveal whatever is behind the widget.
 app/src/main/java/com/mphase/
     MoonWidgetProvider.kt       AppWidgetProvider
     MoonWidgetRenderer.kt       RemoteViews construction
+    MidnightRefreshScheduler.kt Local-midnight AlarmManager scheduling
     MoonPhaseCalculator.kt      Meeus ch.49 phase engine
     MoonPhase.kt                8-phase enum -> drawable + label
     BlackTransparency.kt        black -> transparent pixel conversion

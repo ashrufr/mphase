@@ -4,6 +4,9 @@
     <!-- Re-apply widgets after device reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Request exact delivery of the local-midnight refresh when user/OS permits it. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <application
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -20,6 +23,7 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.mphase.action.MIDNIGHT_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

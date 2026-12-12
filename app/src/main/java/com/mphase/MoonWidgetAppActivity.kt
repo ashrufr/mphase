@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.slider.Slider
 import android.widget.TextView
 
@@ -41,6 +42,7 @@ class MoonWidgetAppActivity : AppCompatActivity() {
     private lateinit var glowSeek: Slider
     private lateinit var glowValue: TextView
     private lateinit var hemisphereGroup: MaterialButtonToggleGroup
+    private lateinit var deathStarCheck: MaterialCheckBox
 
     private val presets = intArrayOf(
         Color.BLACK,
@@ -69,6 +71,7 @@ class MoonWidgetAppActivity : AppCompatActivity() {
         glowSeek = findViewById(R.id.app_glow)
         glowValue = findViewById(R.id.app_glow_value)
         hemisphereGroup = findViewById(R.id.app_hemisphere_group)
+        deathStarCheck = findViewById(R.id.app_death_star)
 
         loadIntoUi(MoonWidgetPrefs.load(this))
 
@@ -111,6 +114,7 @@ class MoonWidgetAppActivity : AppCompatActivity() {
         hemisphereGroup.check(
             if (s.hemisphere == Hemisphere.SOUTH) R.id.app_hemisphere_south else R.id.app_hemisphere_north,
         )
+        deathStarCheck.isChecked = s.deathStar
         updatePreview()
         updateValueLabels()
     }
@@ -147,6 +151,7 @@ class MoonWidgetAppActivity : AppCompatActivity() {
             } else {
                 Hemisphere.NORTH
             },
+            deathStar = deathStarCheck.isChecked,
         )
         MoonWidgetPrefs.save(this, settings)
         MoonWidgetRenderer.clearCache()

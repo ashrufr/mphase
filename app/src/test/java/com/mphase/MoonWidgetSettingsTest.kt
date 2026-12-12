@@ -38,4 +38,10 @@ class MoonWidgetSettingsTest {
         assertEquals(Hemisphere.NORTH, MoonWidgetSettings().hemisphere)
         assertEquals(Hemisphere.SOUTH, MoonWidgetSettings(hemisphere = Hemisphere.SOUTH).hemisphere)
     }
+
+    @Test
+    fun deathStarDefaultsOffAndCanBeEnabled() {
+        assertEquals(false, MoonWidgetSettings().deathStar)
+        assertEquals(true, MoonWidgetSettings(deathStar = true).deathStar)
+    }
 }

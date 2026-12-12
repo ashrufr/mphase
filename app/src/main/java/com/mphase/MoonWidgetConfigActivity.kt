@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.slider.Slider
 import android.widget.TextView
 
@@ -36,6 +37,7 @@ class MoonWidgetConfigActivity : AppCompatActivity() {
     private lateinit var colorPreview: View
     private lateinit var colorHex: TextView
     private lateinit var hemisphereGroup: MaterialButtonToggleGroup
+    private lateinit var deathStarCheck: MaterialCheckBox
 
     /** Preset dark-side colors. */
     private val presets = intArrayOf(
@@ -68,6 +70,7 @@ class MoonWidgetConfigActivity : AppCompatActivity() {
         colorPreview = findViewById(R.id.color_preview)
         colorHex = findViewById(R.id.color_hex)
         hemisphereGroup = findViewById(R.id.hemisphere_group)
+        deathStarCheck = findViewById(R.id.death_star)
 
         // Load persisted settings.
         val settings = MoonWidgetPrefs.load(this)
@@ -76,6 +79,7 @@ class MoonWidgetConfigActivity : AppCompatActivity() {
         hemisphereGroup.check(
             if (settings.hemisphere == Hemisphere.SOUTH) R.id.hemisphere_south else R.id.hemisphere_north,
         )
+        deathStarCheck.isChecked = settings.deathStar
         updateTransparencyLabel()
 
         val listener = Slider.OnChangeListener { _, _, _ ->
@@ -137,6 +141,7 @@ class MoonWidgetConfigActivity : AppCompatActivity() {
             } else {
                 Hemisphere.NORTH
             },
+            deathStar = deathStarCheck.isChecked,
         )
         MoonWidgetPrefs.save(this, settings)
 

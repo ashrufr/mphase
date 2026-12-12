@@ -19,7 +19,7 @@ import java.time.Instant
  *    time/timezone change, boot, tap, resize, settings change);
  *  - **rendered-image cache**: the expensive bitmap pipeline (resource decode +
  *    full pixel scan + allocation) is skipped when nothing relevant changed —
- *    same moon phase + same dark-side settings reuses the cached bitmap;
+ *    same moon phase + same image/dark-side settings reuses the cached bitmap;
  *  - `RemoteViews` is still (re)sent so the widget always reflects current
  *    state; only the pixel work is skipped.
  */
@@ -67,10 +67,11 @@ object MoonWidgetRenderer {
     /**
      * Returns the processed moon bitmap for [phase] + [settings], reusing the
      * cached bitmap when the relevant inputs are unchanged. Cheap no-op renders
-     * (same phase, same dark-side color/transparency) cost nothing.
+     * (same phase, image selection, orientation, glow, black cutoff, and
+     * dark-side settings) cost nothing.
      */
     private fun renderedImage(context: Context, phase: MoonPhase, settings: MoonWidgetSettings): Bitmap? {
-        val key = "${phase.name}|${settings.darkColor}|${settings.darkAlpha}|${settings.blackThreshold}|${settings.glowStrength}|${settings.hemisphere}"
+        val key = "${phase.name}|${settings.darkColor}|${settings.darkAlpha}|${settings.blackThreshold}|${settings.glowStrength}|${settings.hemisphere}|${settings.deathStar}"
 
         val cached = cachedBitmap
         if (key == cacheKey && cached != null && !cached.isRecycled) {
@@ -81,7 +82,11 @@ object MoonWidgetRenderer {
         // background-blending bitmap: pure black removed AND shadowed (dark)
         // moon recolored + re-alphased per user settings.
         val options = BitmapFactory.Options().apply { inScaled = false }
-        val source = BitmapFactory.decodeResource(context.resources, phase.imageRes, options)
+        val sourceImageRes = if (settings.deathStar) R.drawable.moon_death_star else phase.imageRes
+        val source = BitmapFactory.decodeResource(context.resources, sourceImageRes, options)
+        // The real Death Star source is aligned to the same 256px disc as the
+        // moon assets, so the current phase's masks shade it exactly like the
+        // moon: dark-side transparency/color, lit-side glow, and terminator.
         val darkMask = BitmapFactory.decodeResource(context.resources, phase.darkMaskRes, options)
         val litMask = BitmapFactory.decodeResource(context.resources, phase.litMaskRes, options)
 

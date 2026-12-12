@@ -11,6 +11,7 @@ import android.content.Intent
  *
  * Updates:
  *  - periodically via `updatePeriodMillis` in `@xml/moon_widget_info`,
+ *  - at local midnight (00:00), scheduled by [MidnightRefreshScheduler],
  *  - when the widget is added/enabled/resized,
  *  - when the system clock or timezone changes,
  *  - after device boot.
@@ -27,6 +28,11 @@ class MoonWidgetProvider : AppWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             MoonWidgetRenderer.update(context, appWidgetManager, appWidgetId)
         }
+        if (appWidgetIds.isNotEmpty()) MidnightRefreshScheduler.scheduleNext(context)
+    }
+
+    override fun onEnabled(context: Context) {
+        MidnightRefreshScheduler.scheduleNext(context)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -39,17 +45,29 @@ class MoonWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        // No widgets remain; release cached rendered bitmap.
+        // No widgets remain; cancel scheduling and release cached rendered bitmap.
+        MidnightRefreshScheduler.cancel(context)
         MoonWidgetRenderer.clearCache()
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action
         super.onReceive(context, intent)
-        when (intent.action) {
+
+        when (action) {
+            MidnightRefreshScheduler.ACTION_MIDNIGHT_REFRESH -> {
+                // Re-render at midnight even when the phase name has not changed.
+                MoonWidgetRenderer.clearCache()
+                refreshAll(context)
+                if (hasWidgets(context)) MidnightRefreshScheduler.scheduleNext(context)
+            }
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_BOOT_COMPLETED,
-            -> refreshAll(context)
+            -> {
+                refreshAll(context)
+                if (hasWidgets(context)) MidnightRefreshScheduler.scheduleNext(context)
+            }
         }
     }
 
@@ -57,6 +75,17 @@ class MoonWidgetProvider : AppWidgetProvider() {
         val appWidgetManager = AppWidgetManager.getInstance(context)
         val componentName = ComponentName(context, MoonWidgetProvider::class.java)
         val ids = appWidgetManager.getAppWidgetIds(componentName)
-        if (ids.isNotEmpty()) onUpdate(context, appWidgetManager, ids)
+        if (ids.isNotEmpty()) {
+            // Render directly so callers control when the midnight schedule is advanced.
+            for (appWidgetId in ids) {
+                MoonWidgetRenderer.update(context, appWidgetManager, appWidgetId)
+            }
+        }
+    }
+
+    private fun hasWidgets(context: Context): Boolean {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val componentName = ComponentName(context, MoonWidgetProvider::class.java)
+        return appWidgetManager.getAppWidgetIds(componentName).isNotEmpty()
     }
 }

@@ -34,6 +34,8 @@ data class MoonWidgetSettings(
      * is flipped accordingly. Default [Hemisphere.NORTH].
      */
     val hemisphere: Hemisphere = Hemisphere.NORTH,
+    /** Replace the moon source image with the real Death Star asset. Default false. */
+    val deathStar: Boolean = false,
 ) {
     /** Dark-side alpha actually applied, 0..255. */
     val darkAlpha: Int
@@ -56,6 +58,7 @@ object MoonWidgetPrefs {
     private const val KEY_BLACK_THRESHOLD = "black_threshold"
     private const val KEY_GLOW_STRENGTH = "glow_strength"
     private const val KEY_HEMISPHERE = "hemisphere"
+    private const val KEY_DEATH_STAR = "death_star"
 
     fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -70,6 +73,7 @@ object MoonWidgetPrefs {
             hemisphere = runCatching {
                 Hemisphere.valueOf(p.getString(KEY_HEMISPHERE, Hemisphere.NORTH.name)!!)
             }.getOrDefault(Hemisphere.NORTH),
+            deathStar = p.getBoolean(KEY_DEATH_STAR, false),
         )
     }
 
@@ -80,6 +84,7 @@ object MoonWidgetPrefs {
             .putInt(KEY_BLACK_THRESHOLD, settings.blackThreshold.coerceIn(0, 255))
             .putFloat(KEY_GLOW_STRENGTH, settings.glowStrength.coerceIn(0f, 1f))
             .putString(KEY_HEMISPHERE, settings.hemisphere.name)
+            .putBoolean(KEY_DEATH_STAR, settings.deathStar)
             .apply()
     }
 }
