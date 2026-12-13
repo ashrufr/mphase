@@ -9,7 +9,8 @@ License: Creative Commons Attribution-ShareAlike 3.0 Unported
 https://creativecommons.org/licenses/by-sa/3.0/
 
 The source photograph was cropped, scaled to 256x256, aligned to the moon
-phase disc geometry, and masked to a circular RGBA image. Eight
+phase disc geometry, masked to a circular RGBA image, and fully desaturated to
+greyscale so the photograph's warm color cast is removed. Eight
 phase-specific death_star_*.png assets were then generated from that source
 with the same terminator, shadow, and earthshine shading model as the moon
 images. The derived assets remain subject to the attribution and share-alike

@@ -5,6 +5,8 @@ The source is the real Death Star asset at
 ``app/src/main/res/drawable/moon_death_star.png``. For every principal phase,
 this script applies the same shading model used by the moon generator:
 
+* full desaturation of the source to greyscale (the photograph's warm cast
+  is removed, so no red/brown tint survives in the output);
 * smooth terminator litness from the existing ``*_darkmask.png``;
 * ``SHADOW + (1 - SHADOW) * litness`` brightness;
 * faint earthshine on the shadowed side;
@@ -27,6 +29,7 @@ from PIL import Image
 OUT_SIZE = 256
 SHADOW = 0.16
 EARTHSHINE = 0.02
+LUMA_WEIGHTS = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 PHASES = [
     ("new", "moon_new_darkmask"),
@@ -61,6 +64,10 @@ def main():
 
     inside = source[:, :, 3] > 0
     texture = source[:, :, :3].astype(np.float32) / 255.0
+    # Collapse the texture to luminance so the Death Star is rendered in
+    # greyscale, with the source's warm/red cast fully removed.
+    luma = np.tensordot(texture, LUMA_WEIGHTS, axes=([2], [0]))
+    texture = np.repeat(luma[:, :, None], 3, axis=2)
 
     for phase, mask_name in PHASES:
         mask_path = os.path.join(out_dir, mask_name + ".png")

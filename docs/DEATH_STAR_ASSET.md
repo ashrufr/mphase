@@ -18,7 +18,9 @@ The source photograph was:
 3. Aligned to the existing moon-phase disc geometry.
 4. Given an antialiased circular alpha mask.
 5. Saved as an RGBA PNG with transparent/black space outside the disc.
-6. Used as the source for eight phase-specific `death_star_*.png` assets.
+6. Fully desaturated to greyscale, removing the photograph's warm/red cast, so
+   every derived Death Star asset is neutral grey.
+7. Used as the source for eight phase-specific `death_star_*.png` assets.
    Those assets apply the same smooth terminator, `SHADOW`, and `EARTHSHINE`
    shading model as the moon images, using the existing moon dark masks.
 

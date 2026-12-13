@@ -51,11 +51,12 @@ CC BY-SA attribution are documented in `docs/DEATH_STAR_ASSET.md`.
   **shadowed moon is still real, opaque dark moon** (darkened texture +
   faint earthshine), not pure black; only empty space is black.
 - **Death Star option.** A persisted **Death Star** checkbox in both
-  configuration screens replaces the moon source image with a real 256×256
-  `moon_death_star` asset derived from a CC BY-SA photograph of the Death Star
-  filming model; it is **off by default**. Eight `death_star_*.png` phase
-  assets are generated from that real source with the **same pre-rendered
-  terminator, shadow, and earthshine shading model as the moon images**. The
+  configuration screens replaces the moon source image with a real, greyscale
+  256×256 `moon_death_star` asset derived from a CC BY-SA photograph of the
+  Death Star filming model; it is **off by default**. Eight
+  `death_star_*.png` phase assets are generated from that real source with the
+  **same pre-rendered terminator, shadow, and earthshine shading model as the
+  moon images**. The
   renderer then applies the same current-phase `darkMask`/`litMask`,
   dark-side transparency/color, black cutoff, glow, black→transparent,
   hemisphere orientation, caching, and scheduled refreshes. The phase name and
